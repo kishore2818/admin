@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shree Emergency alerts- Alert Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animations */
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(239, 68, 68, 1); }
+            50% { border-color: rgba(239, 68, 68, 0.5); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes wave {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2.4);
+                opacity: 0;
+            }
+        }
+
+        /* New Animations for Enhanced Agent Image */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-energy {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 0.4; }
+            100% { transform: scale(0.8); opacity: 0.8; }
+        }
+
+        @keyframes waveAnim {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* Enhanced Agent Section */
+        .agent-container {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .agent-image-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: visible;
+            cursor: pointer;
+        }
+
+        .agent-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            z-index: 10;
+            position: relative;
+            border: 3px solid white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+        }
+
+        /* Enhanced Energy Ring Animation */
+        .energy-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top: 3px solid #00f0ff;
+            border-right: 3px solid #ff00ff;
+            border-bottom: 3px solid #ffff00;
+            border-left: 3px solid #00ff00;
+            animation: spin 2s linear infinite;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 5px #00f0ff) drop-shadow(0 0 5px #ff00ff);
+        }
+
+        .energy-ring:nth-child(2) {
+            width: 120%;
+            height: 120%;
+            top: -10%;
+            left: -10%;
+            animation: spin 3s linear infinite reverse;
+            opacity: 0.6;
+            filter: drop-shadow(0 0 5px #ff00ff) drop-shadow(0 0 5px #ffff00);
+        }
+
+        .energy-ring:nth-child(3) {
+            width: 140%;
+            height: 140%;
+            top: -20%;
+            left: -20%;
+            animation: spin 4s linear infinite;
+            opacity: 0.4;
+            filter: drop-shadow(0 0 5px #ffff00) drop-shadow(0 0 5px #00ff00);
+        }
+
+        .energy-pulse {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.5) 0%, transparent 70%);
+            animation: pulse-energy 1.5s ease-out infinite;
+            filter: blur(3px);
+        }
+
+        /* Circle Wave Effect */
+        .circle-wave {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Multiple animated wave layers */
+        .wave {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120%;
+            height: 120%;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle at center, #ff7ec6, #8e44ad, #3498db, #1abc9c);
+            background-size: 400% 400%;
+            animation: waveAnim 5s ease-in-out infinite;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        /* Slightly offset each wave for depth */
+        .wave:nth-child(2) {
+            width: 140%;
+            height: 140%;
+            animation-delay: 1.5s;
+            opacity: 0.4;
+        }
+        .wave:nth-child(3) {
+            width: 160%;
+            height: 160%;
+            animation-delay: 3s;
+            opacity: 0.3;
+        }
+
+        .agent-status {
+            margin-top: 10px;
+            padding: 5px 10px;
+            background-color: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Ripple Animation */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.6);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+
+        /* Agent Message Popup */
+        .agent-message-popup {
+            position: fixed;
+            bottom: 160px;
+            left: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            max-width: 300px;
+            z-index: 101;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .agent-message-popup::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 30px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+
+        .agent-message-popup.show {
+            display: block;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .agent-avatar-small {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .message-content {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.4;
+        }
+
+        /* Alert Card States */
+        .alert-card {
+            transition: all 0.3s ease;
+        }
+
+        .alert-card.inactive {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+
+        .alert-card.active {
+            opacity: 1;
+            transform: scale(1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .header-container {
+                padding: 0 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .header-container {
+                padding: 0 2rem;
+            }
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+        }
+
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: #6b7280;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .header-subtitle {
+                display: block;
+            }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            padding: 0.5rem;
+            color: #4b5563;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .notification-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            width: 0.5rem;
+            height: 0.5rem;
+            background-color: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-avatar {
+            width: 2rem;
+            height: 2rem;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .user-name {
+                display: block;
+            }
+        }
+
+        .mobile-menu-button {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            color: #4b5563;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .mobile-menu-button {
+                display: none;
+            }
+        }
+
+        .mobile-menu-button:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 16rem;
+            background-color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+
+        .mobile-menu-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .mobile-menu-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .mobile-menu-subtitle {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .mobile-menu-content {
+            padding: 1rem;
+        }
+
+        .mobile-menu-section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .mobile-menu-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-menu-link {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            color: #374151;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .mobile-menu-link:hover {
+            background-color: #f3f4f6;
+        }
+
+        .mobile-menu-link.active {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .mobile-menu-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .mobile-action-btn {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .mobile-action-btn.emergency {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .mobile-action-btn.emergency:hover {
+            background-color: #b91c1c;
+        }
+
+        .mobile-action-btn.alert {
+            background-color: #ea580c;
+            color: white;
+        }
+
+        .mobile-action-btn.alert:hover {
+            background-color: #c2410c;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Notification Popup */
+        .notification-popup {
+            position: fixed;
+            top: 5rem;
+            right: 1rem;
+            z-index: 50;
+            animation: slideIn 0.3s ease-out;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .notification-popup {
+                display: block;
+            }
+        }
+
+        .notification-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-left: 4px solid #ef4444;
+            padding: 1rem;
+            max-width: 20rem;
+        }
+
+        .notification-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: #fef2f2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .notification-details {
+            flex: 1;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .notification-close {
+            color: #9ca3af;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+        }
+
+        .notification-close:hover {
+            color: #6b7280;
+            background-color: #f3f4f6;
+        }
+
+        .notification-message {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .notification-btn-primary {
+            padding: 0.25rem 0.75rem;
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .notification-btn-primary:hover {
+            background-color: #dc2626;
+        }
+
+        .notification-btn-secondary {
+            padding: 0.25rem 0.75rem;
+            background-color: #f3f4f6;
+            color: #374151;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .notification-btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .main-content {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .main-content {
+                padding: 2rem;
+            }
+        }
+
+        /* Mobile Stats */
+        .mobile-stats {
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .mobile-stats {
+                display: none;
+            }
+        }
+
+        .stats-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stats-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .stats-update {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .stats-grid-mobile {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .stat-item {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+
+        .stat-item.critical {
+            background-color: #fef2f2;
+        }
+
+        .stat-item.high {
+            background-color: #fff7ed;
+        }
+
+        .stat-item.medium {
+            background-color: #fefce8;
+        }
+
+        .stat-item.response {
+            background-color: #eff6ff;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .stat-item.critical .stat-label {
+            color: #dc2626;
+        }
+
+        .stat-item.high .stat-label {
+            color: #ea580c;
+        }
+
+        .stat-item.medium .stat-label {
+            color: #ca8a04;
+        }
+
+        .stat-item.response .stat-label {
+            color: #2563eb;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .stat-item.critical .stat-value {
+            color: #dc2626;
+        }
+
+        .stat-item.high .stat-value {
+            color: #ea580c;
+        }
+
+        .stat-item.medium .stat-value {
+            color: #ca8a04;
+        }
+
+        .stat-item.response .stat-value {
+            color: #2563eb;
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            display: none;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .stats-overview {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .stats-overview {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-card-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-card-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .stat-card-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .stat-card:nth-child(1) .stat-card-value {
+            color: #ef4444;
+        }
+
+        .stat-card:nth-child(2) .stat-card-value {
+            color: #f97316;
+        }
+
+        .stat-card:nth-child(3) .stat-card-value {
+            color: #eab308;
+        }
+
+        .stat-card:nth-child(4) .stat-card-value {
+            color: #3b82f6;
+        }
+
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background-color: #fef2f2;
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background-color: #fff7ed;
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background-color: #fefce8;
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background-color: #eff6ff;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Alert Center */
+        .alert-center {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .alert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-card.critical-alert {
+            border-left-color: #ef4444;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+
+        .alert-card.high-alert {
+            border-left-color: #f97316;
+        }
+
+        .alert-card.medium-alert {
+            border-left-color: #eab308;
+        }
+
+        .alert-card.low-alert {
+            border-left-color: #3b82f6;
+        }
+
+        .alert-card-content {
+            padding: 1rem;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert-badge-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .alert-badge.critical {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
+        .alert-badge.high {
+            background-color: #fff7ed;
+            color: #ea580c;
+        }
+
+        .alert-badge.medium {
+            background-color: #fefce8;
+            color: #ca8a04;
+        }
+
+        .alert-badge.low {
+            background-color: #eff6ff;
+            color: #2563eb;
+        }
+
+        .alert-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .alert-time {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .alert-body {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .alert-body {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .alert-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .alert-image img {
+            width: 180px; /* Reduced width */
+            height: 200px; /* Increased height */
+            object-fit: cover;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-image .image-placeholder.video {
+            background-color: #1f2937;
+        }
+
+        .alert-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .details-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .detail-item {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .detail-item strong {
+            color: #111827;
+        }
+
+        .threat-high {
+            color: #ea580c;
+            font-weight: 600;
+        }
+
+        .alert-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-badge.searching {
+            background-color: #fefce8;
+            color: #ca8a04;
+        }
+
+        .status-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-badge.searching .status-dot {
+            background-color: #eab308;
+        }
+
+        .assigned-team {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .alert-body-simple {
+            margin-bottom: 1rem;
+        }
+
+        .alert-description {
+            font-size: 0.875rem;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .alert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn.primary {
+            color: white;
+        }
+
+        .action-btn.primary.critical {
+            background-color: #ef4444;
+        }
+
+        .action-btn.primary.critical:hover {
+            background-color: #dc2626;
+        }
+
+        .action-btn.primary.high {
+            background-color: #f97316;
+        }
+
+        .action-btn.primary.high:hover {
+            background-color: #ea580c;
+        }
+
+        .action-btn.primary.medium {
+            background-color: #eab308;
+        }
+
+        .action-btn.primary.medium:hover {
+            background-color: #ca8a04;
+        }
+
+        .action-btn.primary.success {
+            background-color: #10b981;
+        }
+
+        .action-btn.primary.success:hover {
+            background-color: #f32222;
+        }
+
+        .action-btn.primary.low {
+            background-color: #3b82f6;
+        }
+
+        .action-btn.primary.low:hover {
+            background-color: #17105e;
+        }
+
+        .action-btn.secondary {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .action-btn.secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        /* AI Suggestions Section */
+        .ai-suggestions {
+            background-color: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .ai-suggestions-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .ai-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .ai-suggestions-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .ai-suggestions-list {
+            list-style-type: none;
+            margin-bottom: 1rem;
+        }
+
+        .ai-suggestion-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .ai-suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-bullet {
+            width: 0.5rem;
+            height: 0.5rem;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            margin-top: 0.375rem;
+            flex-shrink: 0;
+        }
+
+        .suggestion-text {
+            font-size: 0.875rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .ai-action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .ai-action-btn {
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ai-action-btn.proceed {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .ai-action-btn.proceed:hover {
+            background-color: #d70707;
+        }
+
+        .ai-action-btn.manage {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .ai-action-btn.manage:hover {
+            background-color: #2563eb;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .sidebar-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.75rem;
+        }
+
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .status-badge.online {
+            background-color: #f0fdf4;
+            color: #166534;
+        }
+
+        .status-badge.degraded {
+            background-color: #fefce8;
+            color: #ca8a04;
+        }
+
+        .status-badge.online .status-dot {
+            background-color: #16a34a;
+        }
+
+        .status-badge.degraded .status-dot {
+            background-color: #eab308;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quick-action-btn {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-action-btn.emergency {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .quick-action-btn.emergency:hover {
+            background-color: #dc2626;
+        }
+
+        .quick-action-btn.alert {
+            background-color: #f97316;
+            color: white;
+        }
+
+        .quick-action-btn.alert:hover {
+            background-color: #ea580c;
+        }
+
+        .quick-action-btn.analytics {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .quick-action-btn.analytics:hover {
+            background-color: #2563eb;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .activity-indicator {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            margin-top: 0.375rem;
+            flex-shrink: 0;
+        }
+
+        .activity-indicator.resolved {
+            background-color: #16a34a;
+        }
+
+        .activity-indicator.info {
+            background-color: #3b82f6;
+        }
+
+        .activity-indicator.warning {
+            background-color: #eab308;
+        }
+
+        .activity-text {
+            font-size: 0.875rem;
+            color: #111827;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .teams-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .team-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem;
+            background-color: #f9fafb;
+            border-radius: 0.375rem;
+        }
+
+        .team-name {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 0.75rem;
+            z-index: 20;
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .mobile-nav {
+                display: none;
+            }
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #6b7280;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: #ef4444;
+        }
+
+        .nav-item:hover {
+            color: #374151;
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Utility Classes */
+        .btn-action {
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Enhanced Agent Section -->
+    <div class="agent-container">
+        <div class="agent-image-wrapper" id="agent-image-wrapper">
+            <div class="circle-wave">
+                <img src="agent.jpg" alt="Security Agent" class="agent-image">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+            <div class="energy-ring"></div>
+            <div class="energy-ring"></div>
+            <div class="energy-ring"></div>
+            <div class="energy-pulse"></div>
+        </div>
+        <div class="agent-status">Online</div>
+    </div>
+
+    <!-- Agent Message Popup -->
+    <div class="agent-message-popup" id="agent-message">
+        <div class="message-header">
+            <img src="agent.jpg" alt="Security Agent" class="agent-avatar-small">
+            <span class="agent-name">Security Agent</span>
+        </div>
+        <div class="message-content" id="agent-message-content">
+            We will take care of your child. Our team is already searching the area and we'll find them soon.
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-button" class="mobile-menu-button">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    
+
+                    <div class="logo-icon" style="padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px;">
+                        <img 
+                            src="logo.jpg" 
+                            alt="Temple Management Logo"
+                            style="width: 100%; height: 100%; object-fit: contain; display: block;"
+                            >
+                    </div>
+                    <div>
+                        <h1 class="header-title">SHREE Manangement Dashboard</h1>
+                        <p class="header-subtitle">Alert & Security Center</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            A
+                        </div>
+                        <span class="user-name">Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <div class="mobile-menu-header">
+            <div class="flex items-center gap-3">
+                <div class="logo-icon">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="mobile-menu-title">Temple Dashboard</h2>
+                    <p class="mobile-menu-subtitle">Alert Center</p>
+                </div>
+            </div>
+        </div>
+        <div class="mobile-menu-content">
+            <h3 class="mobile-menu-section-title">Navigation</h3>
+            <ul class="mobile-menu-list">
+                <li><a href="#" class="mobile-menu-link active">Dashboard</a></li>
+                <li><a href="#" class="mobile-menu-link">Alerts</a></li>
+                <li><a href="#" class="mobile-menu-link">Cameras</a></li>
+                <li><a href="#" class="mobile-menu-link">Teams</a></li>
+                <li><a href="#" class="mobile-menu-link">Reports</a></li>
+            </ul>
+            
+            <h3 class="mobile-menu-section-title">Quick Actions</h3>
+            <div class="mobile-menu-actions">
+                <button class="mobile-action-btn emergency">
+                    <i class="fas fa-broadcast-tower"></i>
+                    Emergency Broadcast
+                </button>
+                <button class="mobile-action-btn alert">
+                    <i class="fas fa-users"></i>
+                    Alert All Teams
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Notification Popup (Critical Alert) -->
+    <div class="notification-popup" id="notification-popup">
+        <div class="notification-content">
+            <div class="flex items-start gap-3">
+                <div class="notification-icon">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <div class="notification-details">
+                    <div class="notification-header">
+                        <h3 class="notification-title">Critical Alert</h3>
+                        <button class="notification-close">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="notification-message">Missing Person: Dhamo in Main Block</p>
+                    <div class="notification-actions">
+                        <button class="notification-btn-primary">View Details</button>
+                        <button class="notification-btn-secondary">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Mobile Quick Stats -->
+        <div class="mobile-stats">
+            <div class="stats-card">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="stats-title">Quick Stats</h3>
+                    <span class="stats-update">Updated just now</span>
+                </div>
+                <div class="stats-grid-mobile">
+                    <div class="stat-item critical">
+                        <p class="stat-label">Critical</p>
+                        <p class="stat-value">2</p>
+                    </div>
+                    <div class="stat-item high">
+                        <p class="stat-label">High</p>
+                        <p class="stat-value">5</p>
+                    </div>
+                    <div class="stat-item medium">
+                        <p class="stat-label">Medium</p>
+                        <p class="stat-value">8</p>
+                    </div>
+                    <div class="stat-item response">
+                        <p class="stat-label">Response</p>
+                        <p class="stat-value">4.2m</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div>
+                        <p class="stat-card-label">Critical Alerts</p>
+                        <p class="stat-card-value">2</p>
+                    </div>
+                    <div class="stat-icon critical">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div>
+                        <p class="stat-card-label">High Priority</p>
+                        <p class="stat-card-value">5</p>
+                    </div>
+                    <div class="stat-icon high">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div>
+                        <p class="stat-card-label">Medium Priority</p>
+                        <p class="stat-card-value">8</p>
+                    </div>
+                    <div class="stat-icon medium">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div>
+                        <p class="stat-card-label">Avg Response Time</p>
+                        <p class="stat-card-value">4.2m</p>
+                    </div>
+                    <div class="stat-icon response">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <!-- Alert Center (Main Column) -->
+            <div class="alert-center">
+                <!-- Missing Person Alert -->
+                <div class="alert-card critical-alert active" id="missing-person-alert">
+                    <div class="alert-card-content">
+                        <div class="alert-header">
+                            <div class="alert-badge-container">
+                                <span class="alert-badge critical">CRITICAL</span>
+                                <h3 class="alert-title">Missing Person Alert</h3>
+                            </div>
+                            <span class="alert-time">2 mins ago</span>
+                        </div>
+                        
+                        <div class="alert-body">
+                            <div class="alert-image">
+                                <img 
+          src="dhamu.jpg" 
+          alt="Missing person: Dhamo, last seen wearing a blue shirt and white dhoti"
+          onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80';"
+          class="w-full h-32 object-cover rounded-lg"
+        >
+                            </div>
+                            <div class="alert-details">
+                                <div class="details-grid">
+                                    <p class="detail-item"><strong>Name:</strong> Dhamo</p>
+                                    <p class="detail-item"><strong>Last Seen:</strong> Main Block</p>
+                                    <p class="detail-item"><strong>Time:</strong> 3.00 PM</p>
+                                    <p class="detail-item"><strong>Clothing:</strong>white shirt,black pant,specs</p>
+                                </div>
+                                <div class="alert-status">
+                                    <span class="status-badge searching">
+                                        <span class="status-dot"></span>
+                                        Searching
+                                    </span>
+                                    <span class="assigned-team">Assigned to: Security Team A</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Suggestions Section -->
+                        <div class="ai-suggestions">
+                            <div class="ai-suggestions-header">
+                                <div class="ai-icon">
+                                    <i class="fas fa-robot text-xs"></i>
+                                </div>
+                                <h4 class="ai-suggestions-title">AI Recommendations</h4>
+                            </div>
+                            <ul class="ai-suggestions-list">
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Deploy additional security personnel to Gate 2 area for immediate search</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Check CCTV footage from cameras near Gate 2 for last known location</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Send public announcement with person description to all temple areas</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Coordinate with local authorities if person is not found within 15 minutes</p>
+                                </li>
+                            </ul>
+                            <div class="ai-action-buttons">
+                                <button class="ai-action-btn proceed" id="proceed-btn">Proceed</button>
+                                <button class="ai-action-btn manage">Manage</button>
+                            </div>
+                        </div>
+
+                        <div class="alert-actions">
+                            <button class="action-btn primary critical">Alert All Security</button>
+                            <button class="action-btn primary high">Broadcast Announcement</button>
+                            <button class="action-btn secondary">View on Map</button>
+                            <button class="action-btn primary success">Mark Resolved</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Detection Alerts -->
+                <div class="alert-card high-alert inactive" id="crowd-activity-alert">
+                    <div class="alert-card-content">
+                        <div class="alert-header">
+                            <div class="alert-badge-container">
+                                <span class="alert-badge high">HIGH</span>
+                                <h3 class="alert-title">AI Detection: Crowd Activity</h3>
+                            </div>
+                            <span class="alert-time">5 mins ago</span>
+                        </div>
+                        
+                        <div class="alert-body">
+                            <div class="alert-details">
+                                <div class="details-list">
+                                    <p class="detail-item"><strong>Location:</strong> Main Entrance Queue</p>
+                                    <p class="detail-item"><strong>Crowd Density:</strong> 85% capacity</p>
+                                    <p class="detail-item"><strong>Estimated Wait:</strong> 45 minutes</p>
+                                    <p class="detail-item"><strong>Threat Level:</strong> <span class="threat-high">7/10</span></p>
+                                </div>
+                            </div>
+                            <div class="alert-image">
+                                <img 
+                                    src="image.png" 
+                                    alt="Crowded entrance area showing queue"
+                                    style="width: 80%; height: 10rem; object-fit: cover; border-radius: 0.5rem;"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- AI Suggestions Section -->
+                        <div class="ai-suggestions">
+                            <div class="ai-suggestions-header">
+                                <div class="ai-icon">
+                                    <i class="fas fa-robot text-xs"></i>
+                                </div>
+                                <h4 class="ai-suggestions-title">AI Recommendations</h4>
+                            </div>
+                            <ul class="ai-suggestions-list">
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Dispatch security team to investigate the unattended object immediately</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Review camera footage to identify who left the object</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Consider temporarily restricting access to the shrine area</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Prepare emergency protocols in case object poses a threat</p>
+                                </li>
+                            </ul>
+                            <div class="ai-action-buttons">
+                                <button class="ai-action-btn proceed" id="proceed-btn-2">Proceed</button>
+                                <button class="ai-action-btn manage">Manage</button>
+                            </div>
+                        </div>
+
+                        <div class="alert-actions">
+                            <button class="action-btn primary high">Dispatch Security</button>
+                            <button class="action-btn secondary">View Video</button>
+                            <button class="action-btn secondary">False Positive</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Detection Alerts -->
+                <div class="alert-card high-alert inactive" id="suspicious-activity-alert">
+                    <div class="alert-card-content">
+                        <div class="alert-header">
+                            <div class="alert-badge-container">
+                                <span class="alert-badge high">HIGH</span>
+                                <h3 class="alert-title">AI Detection: Suspicious Activity</h3>
+                            </div>
+                            <span class="alert-time">5 mins ago</span>
+                        </div>
+                        
+                        <div class="alert-body">
+                            <div class="alert-image">
+                                <div class="image-placeholder video">
+                                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="alert-details">
+                                <div class="details-list">
+                                    <p class="detail-item"><strong>Location:</strong> Shrine Area, Camera 7</p>
+                                    <p class="detail-item"><strong>Detection:</strong> Unattended object detected</p>
+                                    <p class="detail-item"><strong>Threat Level:</strong> <span class="threat-high">7/10</span></p>
+                                    <p class="detail-item"><strong>Duration:</strong> 5 minutes</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Suggestions Section -->
+                        <div class="ai-suggestions">
+                            <div class="ai-suggestions-header">
+                                <div class="ai-icon">
+                                    <i class="fas fa-robot text-xs"></i>
+                                </div>
+                                <h4 class="ai-suggestions-title">AI Recommendations</h4>
+                            </div>
+                            <ul class="ai-suggestions-list">
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Dispatch security team to investigate the unattended object immediately</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Review camera footage to identify who left the object</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Consider temporarily restricting access to the shrine area</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Prepare emergency protocols in case object poses a threat</p>
+                                </li>
+                            </ul>
+                            <div class="ai-action-buttons">
+                                <button class="ai-action-btn proceed" id="proceed-btn-3">Proceed</button>
+                                <button class="ai-action-btn manage">Manage</button>
+                            </div>
+                        </div>
+
+                        <div class="alert-actions">
+                            <button class="action-btn primary high">Dispatch Security</button>
+                            <button class="action-btn secondary">View Video</button>
+                            <button class="action-btn secondary">False Positive</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Priority Alert -->
+                <div class="alert-card low-alert inactive" id="schedule-update-alert">
+                    <div class="alert-card-content">
+                        <div class="alert-header">
+                            <div class="alert-badge-container">
+                                <span class="alert-badge low">INFO</span>
+                                <h3 class="alert-title">Schedule Update: Evening Aarti Time Changed</h3>
+                            </div>
+                            <span class="alert-time">1 hour ago</span>
+                        </div>
+                        
+                        <div class="alert-body-simple">
+                            <p class="alert-description">
+                                Evening Aarti has been rescheduled from 6:00 PM to 6:30 PM due to special ceremony.
+                            </p>
+                        </div>
+
+                        <!-- AI Suggestions Section -->
+                        <div class="ai-suggestions">
+                            <div class="ai-suggestions-header">
+                                <div class="ai-icon">
+                                    <i class="fas fa-robot text-xs"></i>
+                                </div>
+                                <h4 class="ai-suggestions-title">AI Recommendations</h4>
+                            </div>
+                            <ul class="ai-suggestions-list">
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Update digital display boards with new timing information</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Send notification to all temple staff about the schedule change</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Make announcement at regular intervals to inform visitors</p>
+                                </li>
+                                <li class="ai-suggestion-item">
+                                    <div class="suggestion-bullet"></div>
+                                    <p class="suggestion-text">Update temple website and social media with new timing</p>
+                                </li>
+                            </ul>
+                            <div class="ai-action-buttons">
+                                <button class="ai-action-btn proceed" id="proceed-btn-4">Proceed</button>
+                                <button class="ai-action-btn manage">Manage</button>
+                            </div>
+                        </div>
+
+                        <div class="alert-actions">
+                            <button class="action-btn primary low">Acknowledge</button>
+                            <button class="action-btn secondary">Broadcast Update</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- System Status -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">System Status</h3>
+                    <div class="status-list">
+                        <div class="status-item">
+                            <span class="status-label">Alert System</span>
+                            <span class="status-badge online">
+                                <span class="status-dot"></span>
+                                Online
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">AI Detection</span>
+                            <span class="status-badge online">
+                                <span class="status-dot"></span>
+                                Active
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Camera Network</span>
+                            <span class="status-badge online">
+                                <span class="status-dot"></span>
+                                98% Uptime
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">SMS Gateway</span>
+                            <span class="status-badge degraded">
+                                <span class="status-dot"></span>
+                                Degraded
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="quick-action-btn emergency">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            Emergency Broadcast
+                        </button>
+                        <button class="quick-action-btn alert">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                            Alert All Teams
+                        </button>
+                        <button class="quick-action-btn analytics">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            View Analytics
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Recent Activity</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-indicator resolved"></div>
+                            <div>
+                                <p class="activity-text">Alert resolved: Lost child found</p>
+                                <p class="activity-time">15 mins ago</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-indicator info"></div>
+                            <div>
+                                <p class="activity-text">Security Team B checked in</p>
+                                <p class="activity-time">22 mins ago</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-indicator warning"></div>
+                            <div>
+                                <p class="activity-text">Medical team dispatched to Gate 3</p>
+                                <p class="activity-time">35 mins ago</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-indicator resolved"></div>
+                            <div>
+                                <p class="activity-text">System health check completed</p>
+                                <p class="activity-time">1 hour ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Teams -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Active Teams</h3>
+                    <div class="teams-list">
+                        <div class="team-item">
+                            <span class="team-name">Security Team A</span>
+                            <span class="status-badge online">
+                                <span class="status-dot"></span>
+                                Active
+                            </span>
+                        </div>
+                        <div class="team-item">
+                            <span class="team-name">Security Team B</span>
+                            <span class="status-badge online">
+                                <span class="status-dot"></span>
+                                Active
+                            </span>
+                        </div>
+                        <div class="team-item">
+                            <span class="team-name">Medical Team</span>
+                            <span class="status-badge degraded">
+                                <span class="status-dot"></span>
+                                On Call
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Mobile Notification Bar -->
+    <div class="mobile-nav">
+        <div class="nav-items">
+            <button class="nav-item active">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <span class="nav-label">Alerts</span>
+            </button>
+            <button class="nav-item">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <span class="nav-label">Reports</span>
+            </button>
+            <button class="nav-item">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2
+                </svg>
+                <span class="nav-label">Cameras</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const overlay = document.getElementById('overlay');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+            overlay.classList.add('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Agent Message Popup and Ripple Animation
+        const proceedBtn = document.getElementById('proceed-btn');
+        const proceedBtn2 = document.getElementById('proceed-btn-2');
+        const proceedBtn3 = document.getElementById('proceed-btn-3');
+        const proceedBtn4 = document.getElementById('proceed-btn-4');
+        const agentMessage = document.getElementById('agent-message');
+        const agentMessageContent = document.getElementById('agent-message-content');
+        const agentImageWrapper = document.getElementById('agent-image-wrapper');
+        
+        // Alert cards
+        const missingPersonAlert = document.getElementById('missing-person-alert');
+        const crowdActivityAlert = document.getElementById('crowd-activity-alert');
+        const suspiciousActivityAlert = document.getElementById('suspicious-activity-alert');
+        const scheduleUpdateAlert = document.getElementById('schedule-update-alert');
+
+        // Function to create ripple effect
+        function createRipple(event) {
+            const ripple = document.createElement('span');
+            const rect = agentImageWrapper.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            agentImageWrapper.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        // Function to show agent message
+        function showAgentMessage(message) {
+            agentMessageContent.textContent = message;
+            agentMessage.classList.add('show');
+            
+            // Auto-hide the message after 5 seconds
+            setTimeout(() => {
+                agentMessage.classList.remove('show');
+            }, 5000);
+        }
+
+        // Function to advance to next alert
+        function advanceToNextAlert(currentAlert, nextAlert) {
+            currentAlert.classList.remove('active');
+            currentAlert.classList.add('inactive');
+            
+            setTimeout(() => {
+                nextAlert.classList.remove('inactive');
+                nextAlert.classList.add('active');
+                
+                // Scroll to the new active alert
+                nextAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 500);
+        }
+
+        // Add ripple effect to agent image
+        agentImageWrapper.addEventListener('click', createRipple);
+
+        // Set up event listeners for proceed buttons
+        proceedBtn.addEventListener('click', () => {
+            createRipple({clientX: agentImageWrapper.offsetLeft + 60, clientY: agentImageWrapper.offsetTop + 60});
+            showAgentMessage("We will take care of your child. Our team is already searching the area and we'll find them soon.");
+            
+            setTimeout(() => {
+                advanceToNextAlert(missingPersonAlert, crowdActivityAlert);
+            }, 2000);
+        });
+
+        proceedBtn2.addEventListener('click', () => {
+            createRipple({clientX: agentImageWrapper.offsetLeft + 60, clientY: agentImageWrapper.offsetTop + 60});
+            showAgentMessage("High crowd area detected by camera 5. Dispatching additional security personnel.");
+            
+            setTimeout(() => {
+                advanceToNextAlert(crowdActivityAlert, suspiciousActivityAlert);
+            }, 2000);
+        });
+
+        proceedBtn3.addEventListener('click', () => {
+            createRipple({clientX: agentImageWrapper.offsetLeft + 60, clientY: agentImageWrapper.offsetTop + 60});
+            showAgentMessage("Suspicious activity confirmed. Security team dispatched to investigate unattended object.");
+            
+            setTimeout(() => {
+                advanceToNextAlert(suspiciousActivityAlert, scheduleUpdateAlert);
+            }, 2000);
+        });
+
+        proceedBtn4.addEventListener('click', () => {
+            createRipple({clientX: agentImageWrapper.offsetLeft + 60, clientY: agentImageWrapper.offsetTop + 60});
+            showAgentMessage("Schedule update acknowledged. All display boards and announcements have been updated.");
+        });
+    </script>
+</body>
+</html>
